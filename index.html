@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Планировщик">
+<meta name="theme-color" content="#1f2937">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Личный планировщик</title>
+<style>
+:root{--bg:#111827;--card:#1f2937;--card2:#273244;--tx:#f3f4f6;--mut:#9ca3af;--acc:#facc15;--ok:#34d399;--bad:#f87171;--line:#374151}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 96px)}
+header{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
+header h1{font-size:19px;margin:0;flex:1;text-align:center}
+.btn{background:var(--card2);color:var(--tx);border:0;border-radius:10px;padding:8px 12px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.acc{background:var(--acc);color:#111;font-weight:600}
+.btn.sm{padding:4px 9px;font-size:13px}
+.btn.ghost{background:none;color:var(--mut)}
+.btn.bad{color:var(--bad)}
+.btn.on{background:var(--acc);color:#111;font-weight:600}
+.btn[disabled]{opacity:.4}
+.wide{width:100%;margin-bottom:12px}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 2px;display:flex;align-items:center;gap:6px}
+.card h2 .cnt{color:var(--mut);font-weight:400;font-size:14px;margin-left:auto}
+.mh{cursor:pointer}
+.mh .arr{color:var(--mut);font-size:12px}
+.memo{background:var(--card2);border-radius:10px;padding:8px 10px;margin:0 0 8px;font-size:14px}
+.memo p{margin:4px 0}
+.hint{color:var(--mut);font-size:13px;margin:0 0 8px}
+.task{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.chk{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--mut);background:none;color:var(--bg);font-size:16px;line-height:1;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.done .chk{background:var(--ok);border-color:var(--ok)}
+.done .tx{color:var(--mut);text-decoration:line-through}
+.tx{flex:1;cursor:pointer;word-break:break-word}
+.time{background:var(--acc);color:#111;border-radius:6px;padding:0 5px;font-size:12px;font-weight:600;margin-left:4px}
+.sub{color:var(--mut);font-size:12px;margin-left:4px}
+.est{color:#93c5fd;font-size:12px;margin-left:4px}
+.subs{margin:2px 0 6px 34px;padding-left:8px;border-left:2px solid var(--line)}
+.subs .task{padding:4px 0;border:0}
+.subs .chk{width:20px;height:20px;font-size:12px;border-radius:6px}
+.task.due{background:#3b3214;border-radius:10px;padding-left:6px;padding-right:6px}
+.task.soon .time{outline:2px solid var(--acc);outline-offset:1px}
+.task.run{background:#123227;border-radius:10px;padding-left:6px;padding-right:6px}
+.play.on{background:var(--ok);color:#111}
+form.add{display:flex;gap:6px;margin-top:8px}
+input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:16px;font-family:inherit}
+input[type=time]{width:auto;min-width:110px}
+textarea{min-height:58px;resize:vertical}
+::placeholder{color:#6b7280}
+label.q{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.ask{background:var(--card2);border-radius:10px;padding:10px;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ask span{flex-basis:100%;font-size:14px}
+.banner{background:#3b3214;border:1px solid #6b5a12;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px;display:flex;gap:8px;align-items:center}
+.banner span{flex:1}
+.nowbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;font-size:14px}
+.nowbar span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nowbar.run{border-color:var(--ok)}
+.clk{font-variant-numeric:tabular-nums;font-weight:600}
+nav{position:fixed;left:0;right:0;bottom:0;background:#0b1220;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 2px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav button{background:none;border:0;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 3px;cursor:pointer;position:relative}
+nav button b{font-size:20px;font-weight:400}
+nav button.on{color:var(--acc)}
+nav .badge{position:absolute;top:0;right:0;background:var(--bad);color:#fff;border-radius:9px;font-size:10px;padding:0 5px}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 76px);width:58px;height:58px;border-radius:50%;background:var(--acc);color:#111;font-size:32px;border:0;box-shadow:0 6px 18px #0008;z-index:6;cursor:pointer}
+.ov{position:fixed;inset:0;background:#000a;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);max-height:85vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs .btn{flex:1}
+.tabs .on{background:var(--acc);color:#111;font-weight:600}
+.energy{display:flex;gap:4px;flex-wrap:wrap}
+.energy button{width:34px;height:34px;padding:0}
+.energy .on{background:var(--acc);color:#111;font-weight:700}
+.mut{color:var(--mut);font-size:13px}
+.streak{color:var(--acc);font-size:12px;display:block}
+.back{color:#fdba74;font-size:12px;display:block}
+.dur{color:var(--mut);font-size:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 145px);background:#000;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:20;max-width:90%;text-align:center}
+.off{font-size:11px;background:var(--bad);color:#fff;border-radius:6px;padding:1px 6px}
+.wgroup{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.wgroup:first-of-type{border:0;margin:0;padding:0}
+.wgroup.dim{opacity:.45}
+.wcond{font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wcond span{flex:1}
+.empty{color:var(--mut);font-size:14px;padding:4px 0}
+.lsubs{color:var(--mut);font-size:12px;margin:-2px 0 6px 6px}
+.loadbar{height:8px;background:var(--bg);border-radius:4px;overflow:hidden;margin:6px 0;position:relative}
+.loadbar i{display:block;height:100%;background:var(--ok)}
+.loadbar.over i{background:var(--bad)}
+.loadbar b{position:absolute;top:0;bottom:0;width:2px;background:var(--acc)}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.dots{display:flex;gap:4px;margin:6px 0 12px}
+.dots i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.wtop{display:flex;align-items:center}
+.wtop span{flex:1}
+.wnav{display:flex;gap:8px;margin-top:4px}
+.wnav .btn{flex:1;padding:12px}
+.big{font-size:18px;font-weight:600;margin:4px 0 8px}
+.lead{font-size:15px;line-height:1.5}
+.pick{border:2px solid transparent;border-radius:10px;padding-left:6px;padding-right:6px}
+.pick.sel{border-color:var(--acc);background:#3b3214}
+.wrow{border-top:1px solid var(--line);padding:8px 0}
+.wrow:first-of-type{border:0}
+.intro h1{font-size:24px;margin:8px 0}
+.intro h3{margin:18px 0 6px;font-size:16px}
+.intro p,.intro li{line-height:1.5}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cal .wd{text-align:center;color:var(--mut);font-size:11px}
+.cal .c{min-height:62px;background:var(--card2);border-radius:8px;padding:3px 4px;font-size:10px;line-height:1.2;overflow:hidden;cursor:pointer;word-break:break-word}
+.cal .c b{font-size:12px;display:block}
+.cal .c.td{outline:2px solid var(--acc)}
+.cal .c.pk{background:#3b3214}
+.cal .c.ok b::after{content:' ✓';color:var(--ok)}
+.cal .c.no{background:none;cursor:default}
+.rcal .c{min-height:40px;text-align:center;font-size:12px}
+.rcal .c .x{display:block;font-size:20px;color:var(--bad);font-weight:700;line-height:1}
+.rcal .c.fut{opacity:.35;cursor:default}
+.stats{display:flex;gap:8px;margin:8px 0}
+.stats div{flex:1;background:var(--card2);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--mut)}
+.stats b{display:block;font-size:18px;color:var(--tx)}
+table.rep{width:100%;border-collapse:collapse;font-size:14px}
+table.rep td{padding:5px 2px;border-top:1px solid var(--line);vertical-align:top}
+table.rep td.n{text-align:right;white-space:nowrap;color:var(--mut)}
+table.rep tr.tot td{font-weight:600;color:var(--tx)}
+.hsec{color:var(--mut);font-size:13px;margin:10px 0 2px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+// Ключ хранения не меняется: данные первой версии открываются как есть и дополняются (миграция ниже).
+const KEY = 'planner.v1';
+const VERSION = 2;
+const SECTIONS = {
+  dump:  {t:'Выгрузка из головы', i:'🧠', h:'Всё подряд, не сортируя. Потом раскидай по разделам кнопкой ⋯'},
+  must:  {t:'Сегодня обязательно', i:'⏰', h:'«Если не сделаю сегодня — будет проблема?» Лимит 3–5.'},
+  main:  {t:'Главное', i:'🎯', h:'«Если сделаю только это — день прошёл не зря?» Одна задача, разбитая на шаги.'},
+  extra: {t:'Если останется время', i:'🕊', h:'«Ничего страшного, если перенесу?»'},
+  inbox: {t:'Новое входящее', i:'📥', h:'Всё, что появилось днём. Срочное — 🔥 в «Обязательно». Остальное разберёшь вечером.'}
+};
+const DAY_ORDER = ['dump','must','main','extra','inbox'];
+// Полные памятки (раскрываются нажатием на заголовок раздела)
+const MEMO = {
+  dump:  {what:'Абсолютно всё — дела, мысли, хотелки, большие и мелкие.', how:'Не сортируй, просто пиши, пока голова не опустеет.'},
+  timed: {what:'Дела к точному времени: звонок, встреча, приём, выйти из дома.', how:'Есть конкретное время → сюда. Отметь «⚡ быстрая», если дело до 5 минут. Когда время подходит, строка подсвечивается (если приложение открыто). 🔔 открывает готовое событие в Google Календаре — сохраняешь сам, там же ставишь напоминание о подготовке.', lim:'Не входят в лимит «Обязательно».'},
+  must:  {what:'Задачи, которые нельзя перенести без последствий.', how:'«Если не сделаю сегодня — будет проблема?» Да → сюда. Если есть точное время — укажи его, задача переедет в «⚡ По времени».', lim:'3–5 задач (дела ко времени не считаются).'},
+  main:  {what:'Одна большая задача, которая сильнее всего двигает вперёд. Обычно без дедлайна.', how:'«Если сегодня сделаю только это — день прошёл не зря?» Двигает к цели? Давно откладываю («лягушка»)? Разбей на подзадачи, первый шаг — на 2–5 минут, чтобы было легко начать.', lim:'Всегда одна.'},
+  rit:   {what:'Ежедневные привычки с длительностью.', how:'Повторяется каждый день и не зависит от обстоятельств → ритуал. Появляется сам, вписывать заново не нужно. Нажми на название — календарь, серии, отметка задним числом. Пропустил день — не страшно, главное не пропустить второй.'},
+  extra: {what:'Полезное, но не срочное.', how:'«Ничего страшного, если перенесу?» Да → сюда.'},
+  inbox: {what:'Всё, что появилось в течение дня.', how:'Пришло днём → кидай сюда, не думая. Меньше 2 минут — сделай сразу, не записывай. Нужно именно сегодня — 🔥 в «Обязательно» (и реши, что из плотного дня уходит в «Если останется время»). Не срочно — до вечера.'},
+  learn: {what:'Темы, курсы, видео, книги.', how:'Не действие, а «хочу понять или освоить» → сюда.'},
+  ideas: {what:'Мысли «а что если…», которые пока не задачи.', how:'Непонятно, будешь ли делать → сюда. Раз в неделю пересмотр, лучшее превращается в задачи.'},
+  waiting:{what:'Задачи, которые нельзя сделать, пока не случится что-то другое.', how:'Хочу сделать, но мешает внешнее условие → сюда. Формат «условие → задачи». Цепочка: назови условие точно как задачу — когда выполнишь её, приложение предложит открыть следующие. Каждое утро — проверка, какие условия наступили.'}
+};
+const DEFAULT_RITUALS = [
+  ['Крия-йога',90],['Дневник',5],['Английский',5],['Бхагавад-гита (2–3 стр.)',10],
+  ['Чтение вслух (1 стр.)',5],['Зарядка',5],['Итоги дня',3]
+];
+const ESTS = [5,15,30,60,120];
+const HOURS = [4,6,8];
+const LOAD_CAP = 0.6; // планировать не больше 60% свободного времени (практическое правило)
+const FATE = {tomorrow:'↪ на завтра', later:'🕊 отложено', wait:'⏳ в «Ожидает»', del:'🗑 удалено', learn:'📚 в «Изучить»', ideas:'💡 в «Идеи»'};
+
+// ---------- утилиты ----------
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const pad = n => String(n).padStart(2,'0');
+const ds = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today = () => ds(new Date());
+const shift = (s,n) => { const d = new Date(s+'T12:00:00'); d.setDate(d.getDate()+n); return ds(d); };
+const fmt = s => { const t = new Date(s+"T12:00:00").toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"}); return t[0].toUpperCase()+t.slice(1); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).trim().toLowerCase().replace(/ё/g,'е');
+const clone = o => JSON.parse(JSON.stringify(o));
+function plural(n, one, few, many){ const a = Math.abs(n)%100, b = a%10; if (a>10&&a<20) return many; if (b>1&&b<5) return few; if (b===1) return one; return many; }
+const fmtMin = m => { m = Math.round(m); if (m < 60) return m+' мин'; const h = Math.floor(m/60), r = m%60; return h+' ч'+(r?' '+pad(r)+' мин':''); };
+const fmtDur = ms => fmtMin(Math.max(0, ms)/60000);
+const clock = ms => { const s = Math.max(0, Math.floor(ms/1000)), h = Math.floor(s/3600), m = Math.floor(s%3600/60); return (h ? h+':'+pad(m) : m)+':'+pad(s%60); };
+const hhmm = ms => { const d = new Date(ms); return pad(d.getHours())+':'+pad(d.getMinutes()); };
+function parseTime(s){
+  const m = String(s||'').match(/^\s*(\d{1,2})(?:[:.\s]?(\d{2}))?\s*$/); if (!m) return null;
+  const h = +m[1], mi = +(m[2]||0); if (h>23 || mi>59) return null; return h*60+mi;
+}
+const normTime = s => { const p = parseTime(s); return p==null ? null : pad(Math.floor(p/60))+':'+pad(p%60); };
+const nowMin = () => { const d = new Date(); return d.getHours()*60+d.getMinutes(); };
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const shiftMonth = (ym,n) => { const [y,m] = ym.split('-').map(Number); const d = new Date(y, m-1+n, 1); return d.getFullYear()+'-'+pad(d.getMonth()+1); };
+
+// ---------- данные ----------
+function fresh(){
+  return {v:VERSION, rituals: DEFAULT_RITUALS.map(([name,min]) => ({id:uid(), name, min})),
+          days:{}, learn:[], ideas:[], waiting:[], cur: today(), onboarded:false, timer:null, lastHours:6};
+}
+function blankDay(){
+  return {dump:[],must:[],main:[],extra:[],inbox:[],rit:{},
+    review:{wins:'',why:'',learned:'',diff:'',energy:0}, closed:false,
+    plan:{start:0, hours:0, done:false}, log:[], adj:{}, fates:[], snapshot:null, closedAt:0};
+}
+function fixTask(t){
+  if (typeof t === 'string') t = {id:uid(), text:t};
+  t.id = t.id || uid(); t.text = t.text || ''; t.done = !!t.done; t.time = t.time || '';
+  t.subs = Array.isArray(t.subs) ? t.subs : []; t.est = +t.est || 0; t.quick = !!t.quick;
+  return t;
+}
+function fixItem(x){ if (typeof x === 'string') x = {id:uid(), text:x}; x.id = x.id||uid(); x.subs = Array.isArray(x.subs)?x.subs:[]; x.est = +x.est||0; return x; }
+function fixDay(D){
+  const b = blankDay();
+  for (const k in b) if (D[k] === undefined || D[k] === null && k !== 'snapshot') D[k] = b[k];
+  D.review = {...b.review, ...D.review}; D.plan = {...b.plan, ...D.plan};
+  for (const sec of DAY_ORDER) D[sec] = (D[sec]||[]).map(fixTask);
+  return D;
+}
+// Миграция: v1 (и резервные копии v1) → v2 без потерь, только добавление полей.
+function migrate(o){
+  o = o && typeof o === 'object' ? o : fresh();
+  for (const k of ['learn','ideas','waiting','rituals']) o[k] = Array.isArray(o[k]) ? o[k] : [];
+  o.learn = o.learn.map(fixItem); o.ideas = o.ideas.map(fixItem);
+  o.waiting.forEach(g => { g.id = g.id||uid(); g.tasks = (g.tasks||[]).map(fixItem); });
+  o.days = o.days || {};
+  for (const d in o.days) fixDay(o.days[d]);
+  if (!o.cur) o.cur = today();
+  if (o.onboarded === undefined) o.onboarded = false;
+  if (o.timer === undefined) o.timer = null;
+  if (!o.lastHours) o.lastHours = 6;
+  o.v = VERSION;
+  return o;
+}
+let S;
+try { S = migrate(JSON.parse(localStorage.getItem(KEY))); } catch(e) { S = fresh(); }
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ toast('Не удалось сохранить: память переполнена. Сделай резервную копию.'); }
+}
+function day(d = S.cur){ if (!S.days[d]) S.days[d] = blankDay(); return S.days[d]; }
+const task = (text, extra={}) => fixTask({id:uid(), text:text.trim(), done:false, time:'', subs:[], ...extra});
+const listItem = t => ({id:uid(), text:t.text, subs:t.subs||[], est:t.est||0});
+function find(sec, id, d = S.cur){
+  const list = day(d)[sec] || [];
+  const i = list.findIndex(t => t.id === id);
+  return {list, i, t: list[i]};
+}
+const undone = list => list.filter(t => !t.done).length;
+const allTasks = (d = S.cur) => { const D = day(d); return DAY_ORDER.flatMap(sec => D[sec].map(t => ({sec, t}))); };
+
+// ---------- учёт времени ----------
+// Считаем по отметкам старт/стоп, поэтому заблокированный телефон не мешает.
+function rawSpent(d, tid){
+  let ms = 0; const D = S.days[d]; if (D) for (const l of D.log) if (l.tid === tid) ms += l.end - l.start;
+  if (S.timer && S.timer.d === d && S.timer.tid === tid) ms += Date.now() - S.timer.start;
+  return ms;
+}
+const spent = (d, tid) => Math.max(0, rawSpent(d, tid) + ((S.days[d]?.adj[tid]) || 0)*60000);
+function trackedIds(d){
+  const D = day(d), s = new Set(D.log.map(l => l.tid));
+  Object.keys(D.adj).forEach(k => k !== 'rest' && s.add(k));
+  if (S.timer && S.timer.d === d) s.add(S.timer.tid);
+  return [...s];
+}
+const workMs = d => trackedIds(d).reduce((a, t) => a + spent(d, t), 0);
+function restRaw(d){
+  const D = day(d); if (!D.plan.start) return 0;
+  const lastEnd = Math.max(D.plan.start, ...D.log.map(l => l.end));
+  const end = D.closedAt || (d === today() ? Date.now() : lastEnd);
+  return Math.max(0, end - D.plan.start - workMs(d));
+}
+const restMs = d => Math.max(0, restRaw(d) + (day(d).adj.rest || 0)*60000);
+function startTimer(tid, label){
+  stopTimer();
+  const d = today(), D = day(d);
+  if (!D.plan.start) D.plan.start = Date.now();
+  S.timer = {tid, label, d, start: Date.now()};
+}
+function stopTimer(){
+  const T = S.timer; if (!T) return;
+  const end = Date.now();
+  if (end - T.start >= 1000) day(T.d).log.push({tid:T.tid, label:T.label, start:T.start, end});
+  S.timer = null;
+}
+function labelOf(d, tid){
+  if (tid.startsWith('r:')) return '🔁 ' + (S.rituals.find(r => 'r:'+r.id === tid)?.name || 'ритуал');
+  const t = findAnyTask(d, tid); if (t) return t.text;
+  const l = [...day(d).log].reverse().find(l => l.tid === tid); return l ? l.label : '—';
+}
+function estOf(d, tid){
+  if (tid.startsWith('r:')) return +(S.rituals.find(r => 'r:'+r.id === tid)?.min) || 0;
+  return findAnyTask(d, tid)?.est || 0;
+}
+function findAnyTask(d, id){
+  const D = day(d);
+  for (const sec of DAY_ORDER){ const t = D[sec].find(x => x.id === id); if (t) return t; }
+  const f = D.fates.find(f => f.t.id === id); if (f) return f.t;
+  if (D.snapshot) for (const sec of DAY_ORDER){ const t = (D.snapshot.sections[sec]||[]).find(x => x.id === id); if (t) return t; }
+  return null;
+}
+
+// ---------- загрузка дня ----------
+function loadInfo(D){
+  const sum = l => l.reduce((a,t) => a + (+t.est||0), 0);
+  const plan = [...D.must, ...D.main];
+  const ritMin = S.rituals.reduce((a,x) => a + (+x.min||0), 0);
+  const tasksMin = sum(plan), extraMin = sum(D.extra.filter(t => !t.done));
+  const noEst = plan.filter(t => !t.est && !t.done).length;
+  const hours = D.plan.hours || S.lastHours || 6, free = hours*60, cap = Math.round(free*LOAD_CAP);
+  const total = tasksMin + ritMin;
+  let status;
+  if (total > cap) status = `⚠️ Перегружен на ${fmtMin(total-cap)} — сдвинь что-то в «Если останется время».`;
+  else if (cap - total - extraMin >= 30) status = `✅ Есть место ~${fmtMin(cap-total-extraMin)} — можно взять что-то из «Изучить».`;
+  else status = '👌 В норме.';
+  return {ritMin, tasksMin, extraMin, noEst, hours, free, cap, total, status};
+}
+function loadHtml(D, chips = true){
+  const L = loadInfo(D), pct = Math.min(100, Math.round(L.total / L.free * 100));
+  return `<div class="card"><h2>📊 Загрузка дня</h2>
+    ${chips ? `<div class="row" style="margin:6px 0"><span class="mut">Свободного времени:</span>${HOURS.map(h=>`<button class="btn sm ${L.hours===h?'on':''}" data-act="hours" data-n="${h}">${h} ч</button>`).join('')}</div>` : ''}
+    <div class="loadbar ${L.total>L.cap?'over':''}"><i style="width:${pct}%"></i><b style="left:${LOAD_CAP*100}%"></b></div>
+    <p class="mut" style="margin:0">План ${fmtMin(L.total)} (задачи ${fmtMin(L.tasksMin)} + ритуалы ${fmtMin(L.ritMin)}) из ${L.hours} ч. Ориентир — не больше 60%: ${fmtMin(L.cap)}.${L.extraMin?` «Если останется время»: ${fmtMin(L.extraMin)}.`:''}</p>
+    <p style="margin:6px 0 0;font-size:14px">${L.status}${L.noEst?` <span class="mut">Без оценки: ${L.noEst} — оцени в ⋯, чтобы сводка была точнее.</span>`:''}</p></div>`;
+}
+
+// ---------- интерфейс ----------
+const UI = {view:'today', open:null, menu:null, quick:false, askSubs:null, listTab:'learn', memo:{},
+  ms:1, m3:'pick', msel:new Set(), wnot:new Set(), rs:1, month:null, mpick:null, ritCal:null};
+let toastTimer;
+function toast(msg){
+  document.querySelector('.toast')?.remove();
+  const el = document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el); clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.remove(), 3500);
+}
+
+function memoHead(key, icon, title, cnt = '', short = ''){
+  const open = UI.memo[key], M = MEMO[key];
+  return `<h2 class="mh" data-act="memo" data-k="${key}">${icon} ${title} <span class="arr">${open?'▾':'▸'}</span><span class="cnt">${cnt}</span></h2>
+    <p class="hint">${short}</p>
+    ${open ? `<div class="memo"><p><b>Что сюда:</b> ${M.what}</p><p><b>Как понять:</b> ${M.how}</p>${M.lim?`<p><b>Лимит:</b> ${M.lim}</p>`:''}</div>` : ''}`;
+}
+function estChips(t){
+  return ESTS.map(n => `<button class="btn sm ${t.est===n?'on':''}" data-act="est" data-n="${n}">${n<60?n+'м':n/60+'ч'}</button>`).join('') +
+    `<button class="btn sm ${t.quick?'on':''}" data-act="qflag" title="Быстрая, до 5 минут">⚡ быстрая</button>`;
+}
+function calUrl(t, d = S.cur){
+  const p = parseTime(t.time); if (p == null) return null;
+  const st = new Date(d+'T00:00:00'); st.setHours(Math.floor(p/60), p%60, 0, 0);
+  const en = new Date(st.getTime() + (t.est || 15)*60000);
+  const f = x => x.getFullYear()+pad(x.getMonth()+1)+pad(x.getDate())+'T'+pad(x.getHours())+pad(x.getMinutes())+'00';
+  const q = new URLSearchParams({action:'TEMPLATE', text:t.text, dates:f(st)+'/'+f(en)});
+  try { q.set('ctz', Intl.DateTimeFormat().resolvedOptions().timeZone); } catch(e){}
+  if (t.subs.length) q.set('details', t.subs.map(s => '• '+s.text).join('\n'));
+  return 'https://calendar.google.com/calendar/render?' + q.toString();
+}
+function calBtn(t){
+  if (!t.time) return '';
+  if (!navigator.onLine) return `<button class="btn sm" disabled title="Нужен интернет">🔔</button>`;
+  const u = calUrl(t); if (!u) return '';
+  return `<a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener" title="Открыть событие в Google Календаре">🔔</a>`;
+}
+
+function taskHtml(sec, t, opts = {}){
+  const subsDone = t.subs.filter(s=>s.done).length, isT = S.cur === today();
+  const run = S.timer?.tid === t.id, sp = spent(S.cur, t.id);
+  let cls = t.done ? 'done' : '';
+  if (run) cls += ' run';
+  if (opts.timed && isT && !t.done){ const p = parseTime(t.time), n = nowMin(); if (p != null){ if (p <= n) cls += ' due'; else if (p - n <= 15) cls += ' soon'; } }
+  let h = `<div class="task ${cls}" data-sec="${sec}" data-id="${t.id}">
+    <button class="chk" data-act="toggle">${t.done?'✓':''}</button>
+    <div class="tx" data-act="expand">${t.quick?'⚡ ':''}${esc(t.text)}${t.time?`<span class="time">${esc(t.time)}</span>`:''}${t.est?`<span class="est">~${fmtMin(t.est)}</span>`:''}${t.subs.length?`<span class="sub">${subsDone}/${t.subs.length}</span>`:''}${sp>=60000?`<span class="sub">⏱ ${fmtDur(sp)}</span>`:''}</div>
+    ${isT && !t.done ? `<button class="btn sm play ${run?'on':''}" data-act="${run?'stop':'play'}" title="${run?'Остановить':'Запустить'}">${run?'⏹':'▶'}</button>` : ''}
+    ${opts.timed ? calBtn(t) : ''}
+    ${sec==='inbox'&&!t.done?'<button class="btn sm" data-act="urgent" title="Срочно сегодня">🔥</button>':''}
+    <button class="btn sm ghost" data-act="menu">⋯</button></div>`;
+  if (UI.open === t.id){
+    h += `<div class="subs" data-sec="${sec}" data-id="${t.id}">` +
+      t.subs.map(s => `<div class="task ${s.done?'done':''}"><button class="chk" data-act="subtoggle" data-sid="${s.id}">${s.done?'✓':''}</button><div class="tx">${s.first?'👣 ':''}${esc(s.text)}</div><button class="btn sm ghost" data-act="subdel" data-sid="${s.id}">✕</button></div>`).join('') +
+      `<form class="add" data-form="sub" data-sec="${sec}" data-id="${t.id}"><input name="t" placeholder="+ подзадача" autocomplete="off"><button class="btn sm">OK</button></form></div>`;
+  }
+  if (UI.askSubs === t.id && !t.subs.length){
+    h += `<div class="ask" data-sec="${sec}" data-id="${t.id}"><span>Есть подзадачи у «${esc(t.text)}»?</span>
+      <button class="btn sm acc" data-act="subsyes">Да, впишу</button>
+      <button class="btn sm" data-act="subsno">Нет</button>
+      <button class="btn sm" disabled title="Появится на этапе ИИ">✨ Предложи ИИ — скоро</button></div>`;
+  }
+  return h;
+}
+
+function sectionHtml(sec, list = day()[sec]){
+  const s = SECTIONS[sec];
+  return `<div class="card">${memoHead(sec, s.i, s.t, list.length?`${list.length-undone(list)}/${list.length}`:'', s.h)}
+    ${list.map(t=>taskHtml(sec,t)).join('') || '<div class="empty">Пусто</div>'}
+    <form class="add" data-form="add" data-sec="${sec}"><input name="t" placeholder="+ добавить" autocomplete="off"><button class="btn sm">OK</button></form></div>`;
+}
+
+function timedHtml(){
+  const D = day(), list = D.must.filter(t => t.time).sort((a,b) => (parseTime(a.time) ?? 9999) - (parseTime(b.time) ?? 9999));
+  return `<div class="card">${memoHead('timed','⚡','По времени', list.length?`${list.length-undone(list)}/${list.length}`:'', 'Дела к точному времени, по порядку. Не входят в лимит 3–5.')}
+    ${list.map(t => taskHtml('must', t, {timed:true})).join('') || '<div class="empty">Нет дел ко времени</div>'}
+    <form class="add" data-form="timed"><input name="t" placeholder="+ дело ко времени" autocomplete="off"><input name="tm" type="time"><button class="btn sm">OK</button></form></div>`;
+}
+
+// ---------- ритуалы ----------
+const ritDone = (d, rid) => !!S.days[d]?.rit?.[rid];
+function streak(rid, from = S.cur){
+  let d = from, n = 0;
+  if (!ritDone(d, rid)) d = shift(d,-1);
+  while (ritDone(d, rid)) { n++; d = shift(d,-1); }
+  return n;
+}
+function bestStreak(rid){
+  const list = Object.keys(S.days).filter(d => ritDone(d, rid)).sort();
+  let best = 0, run = 0, prev = null;
+  for (const d of list){ run = prev && shift(prev,1) === d ? run+1 : 1; best = Math.max(best, run); prev = d; }
+  return best;
+}
+// «Не пропускай дважды»: вчера пропуск, позавчера было — мягко напомнить.
+const missedOnce = (rid, d = S.cur) => !ritDone(d, rid) && !ritDone(shift(d,-1), rid) && ritDone(shift(d,-2), rid);
+
+function ritualsHtml(){
+  const r = day().rit, total = S.rituals.reduce((a,x)=>a+(+x.min||0),0), isT = S.cur === today();
+  const left = S.rituals.filter(x=>!r[x.id]).reduce((a,x)=>a+(+x.min||0),0);
+  const doneN = S.rituals.filter(x=>r[x.id]).length;
+  return `<div class="card">${memoHead('rit','🔁','Ритуалы', `${doneN}/${S.rituals.length}`, `Всего ${total} мин · осталось ${left} мин. Нажми на название — календарь. Список — в ⚙️`)}
+    ${S.rituals.map(x=>{
+      const st = streak(x.id), tid = 'r:'+x.id, run = S.timer?.tid === tid, sp = spent(S.cur, tid);
+      const note = st >= 2 ? `<span class="streak">🔥 без перерывов уже ${st} ${plural(st,'день','дня','дней')}</span>` : missedOnce(x.id) ? '<span class="back">Сегодня важно вернуться</span>' : '';
+      return `<div class="task ${r[x.id]?'done':''} ${run?'run':''}" data-rid="${x.id}">
+      <button class="chk" data-act="rit">${r[x.id]?'✓':''}</button>
+      <div class="tx" data-act="ritcal">${esc(x.name)} <span class="dur">${x.min} мин</span>${sp>=60000?`<span class="sub">⏱ ${fmtDur(sp)}</span>`:''}${note}</div>
+      ${isT && !r[x.id] ? `<button class="btn sm play ${run?'on':''}" data-act="${run?'stop':'rplay'}">${run?'⏹':'▶'}</button>` : ''}</div>`;}).join('') || '<div class="empty">Добавь ритуалы в ⚙️</div>'}</div>`;
+}
+function ritCalHtml(){
+  const R = S.rituals.find(x => x.id === UI.ritCal.rid); if (!R) return '';
+  const ym = UI.ritCal.ym, [y,m] = ym.split('-').map(Number);
+  const lead = (new Date(y, m-1, 1).getDay()+6)%7, n = new Date(y, m, 0).getDate(), td = today();
+  let cells = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<div class="wd">${w}</div>`).join('') + '<div class="c no"></div>'.repeat(lead), cnt = 0;
+  for (let i = 1; i <= n; i++){
+    const d = ym+'-'+pad(i), done = ritDone(d, R.id), fut = d > td; if (done) cnt++;
+    cells += `<div class="c ${fut?'fut':''} ${d===td?'td':''}" ${fut?'':`data-act="ritmark" data-d="${d}"`}>${i}${done?'<span class="x">✕</span>':''}</div>`;
+  }
+  return `<div class="ov" data-act="close"><div class="sheet" data-stop><h3>🔁 ${esc(R.name)}</h3>
+    <div class="stats"><div><b>${streak(R.id, td)}</b>текущая серия</div><div><b>${bestStreak(R.id)}</b>лучшая серия</div><div><b>${cnt}</b>за месяц</div></div>
+    <div class="row"><button class="btn sm" data-act="rcm" data-n="-1">‹</button><b style="flex:1;text-align:center">${MONTHS[m-1]} ${y}</b><button class="btn sm" data-act="rcm" data-n="1">›</button></div>
+    <div class="cal rcal">${cells}</div>
+    <p class="mut">✕ — выполнено. Нажми на прошедший день, чтобы отметить или снять отметку задним числом.</p>
+    <button class="btn ghost" style="width:100%" data-act="close">Закрыть</button></div></div>`;
+}
+
+// ---------- шапка и полоса «Сейчас» ----------
+function header(){
+  const isToday = S.cur === today();
+  return `<header><button class="btn" data-act="prev">‹</button><h1>${fmt(S.cur)}</h1>
+    ${isToday?'':'<button class="btn sm" data-act="gotoday">Сегодня</button>'}
+    <button class="btn" data-act="next">›</button></header>
+    ${navigator.onLine?'':'<p class="mut" style="text-align:center;margin-top:-6px"><span class="off">офлайн</span> всё работает, кроме 🔔 календаря</p>'}`;
+}
+function nowbar(){
+  if (S.timer) return `<div class="nowbar run"><span>▶ Сейчас: <b>${esc(S.timer.label)}</b></span><span class="clk" data-since="${S.timer.start}">${clock(Date.now()-S.timer.start)}</span><button class="btn sm" data-act="stop">⏹</button></div>`;
+  const D = S.days[today()];
+  if (!D || !D.plan.start || D.closed) return '';
+  const last = Math.max(D.plan.start, ...D.log.map(l => l.end));
+  return `<div class="nowbar"><span>☕ Отдых</span><span class="clk" data-since="${last}">${clock(Date.now()-last)}</span></div>`;
+}
+
+// ---------- день ----------
+function viewToday(){
+  const D = day(), isT = S.cur === today();
+  let h = header();
+  if (D.closed) return h + `<div class="banner"><span>🔒 День закрыт. Ниже — каким он был.</span></div>` + historyHtml(S.cur);
+  if (isT){
+    const y = shift(S.cur,-1), Y = S.days[y];
+    if (Y && !Y.closed && allTasks(y).some(x => !x.t.done)) h += `<div class="banner"><span>🌙 Вчерашний день не закрыт.</span><button class="btn sm" data-act="yreview">Итоги вчера</button></div>`;
+    if (!D.plan.done) h += `<button class="btn acc wide" data-act="morning">🌅 Пошаговое утро</button>`;
+  }
+  h += loadHtml(D) + timedHtml() + sectionHtml('dump') + sectionHtml('must', D.must.filter(t => !t.time)) + sectionHtml('main') + ritualsHtml() + sectionHtml('extra');
+  const inb = undone(D.inbox);
+  if (inb) h += `<button class="btn" style="width:100%" data-act="goinbox">📥 Во входящих ${inb} — открыть</button>`;
+  return h;
+}
+function viewInbox(){ return header() + sectionHtml('inbox'); }
+
+// ---------- история дня (снимок при закрытии) ----------
+function timeReport(d){
+  const D = day(d), done = allTasks(d).filter(x => x.t.done).map(x => x.t.id);
+  const ids = [...new Set([...trackedIds(d), ...done])];
+  if (!ids.length && !D.plan.start) return '<div class="empty">Время не отмечалось. Запускай задачи кнопкой ▶.</div>';
+  const rows = ids.map(tid => { const e = estOf(d, tid), f = spent(d, tid);
+    return `<tr><td>${esc(labelOf(d, tid))}</td><td class="n">${e?'~'+fmtMin(e)+' · ':''}${f?fmtDur(f):'—'}</td><td class="n"><button class="btn sm ghost" data-act="tadj" data-tid="${esc(tid)}" data-d="${d}">✏️</button></td></tr>`; }).join('');
+  const work = workMs(d);
+  return `<table class="rep">${rows}
+    <tr class="tot"><td>Работа</td><td class="n">${fmtDur(work)}</td><td></td></tr>
+    <tr class="tot"><td>☕ Отдых${D.plan.start?` <span class="mut">с ${hhmm(D.plan.start)}${D.closedAt?' до '+hhmm(D.closedAt):''}</span>`:''}</td><td class="n">${fmtDur(restMs(d))}</td><td class="n"><button class="btn sm ghost" data-act="tadj" data-tid="rest" data-d="${d}">✏️</button></td></tr></table>
+    <p class="mut">«~» — оценка, рядом — факт. ✏️ — поправить вручную.</p>`;
+}
+const subsToday = (t, d) => t.subs.filter(s => s.done && s.doneDay === d);
+function historyHtml(d){
+  const D = day(d), snap = D.snapshot, R = D.review;
+  let h = '<div class="card"><h2>📸 План дня</h2>';
+  const doneSrc = snap ? snap.sections : D;
+  h += snap ? `<p class="hint">Сохранён при закрытии в ${hhmm(snap.at)}.</p>` : '<p class="hint">День закрыт в первой версии — сохранились только выполненные задачи.</p>';
+  let any = false;
+  for (const sec of DAY_ORDER){
+    const L = (doneSrc[sec]||[]).filter(t => t.done); if (!L.length) continue; any = true;
+    h += `<div class="hsec">${SECTIONS[sec].i} ${SECTIONS[sec].t}</div>` + L.map(t => `<div class="task done"><span class="chk">✓</span><div class="tx">${esc(t.text)}${t.time?`<span class="time">${esc(t.time)}</span>`:''}</div></div>`).join('');
+  }
+  if (!any) h += '<div class="empty">Выполненных задач нет</div>';
+  if (D.fates.length){
+    h += '<div class="hsec">Не сделано — решения</div>' + D.fates.map(f => { const st = subsToday(f.t, d);
+      return `<div class="task"><span class="chk"></span><div class="tx">${esc(f.t.text)} <span class="sub">${FATE[f.to]||f.to}</span>${st.length?`<br><span class="sub">шаги в этот день: ${st.map(s=>'✓ '+esc(s.text)).join(', ')}</span>`:''}</div></div>`; }).join('');
+  }
+  const ritN = S.rituals.filter(x => D.rit[x.id]).length;
+  h += `<p class="mut">Ритуалы: ${ritN} из ${S.rituals.length}.</p></div>`;
+  h += `<div class="card"><h2>⏱ Время</h2>${timeReport(d)}</div>`;
+  const qa = [['Победы',R.wins],['Почему не успел',R.why],['Что понял',R.learned],['Что сделаю иначе',R.diff]].filter(x => x[1]);
+  if (qa.length || R.energy) h += `<div class="card"><h2>🪞 Итоги</h2>${qa.map(([q,a])=>`<p style="margin:6px 0"><span class="mut">${q}:</span> ${esc(a)}</p>`).join('')}${R.energy?`<p class="mut">Энергия дня: ${R.energy}/10</p>`:''}</div>`;
+  return h;
+}
+
+// ---------- пошаговые итоги ----------
+function viewReview(){
+  const D = day();
+  if (D.closed) return header() + `<div class="banner"><span>🔒 День уже закрыт.</span></div>` + historyHtml(S.cur);
+  const st = UI.rs, names = ['Сделано','Не успел','Входящие','Разбор','Завтра'], R = D.review;
+  let h = header() + `<div class="steps">${names.map((n,i)=>`<button class="btn sm ${st===i+1?'on':''}" data-act="rgo" data-n="${i+1}">${i+1}. ${n}</button>`).join('')}</div>`;
+  if (st === 1){
+    const all = allTasks(), done = all.filter(x => x.t.done), part = all.filter(x => !x.t.done && subsToday(x.t, S.cur).length);
+    const ritN = S.rituals.filter(x => D.rit[x.id]).length;
+    h += `<div class="card"><h2>✅ Что сделал хорошо</h2><p class="hint">Подтягивается само. Ритуалы: ${ritN} из ${S.rituals.length}.</p>
+      ${done.map(x => { const f = spent(S.cur, x.t.id); return `<div class="task done"><span class="chk">✓</span><div class="tx">${esc(x.t.text)}${x.t.est||f?`<span class="sub">${x.t.est?'~'+fmtMin(x.t.est):''}${x.t.est&&f?' · ':''}${f?'факт '+fmtDur(f):''}</span>`:''}</div></div>`
+        + (x.t.subs.length ? `<div class="lsubs" style="margin-left:34px">${x.t.subs.map(s=>`${s.done?'✓':'○'} ${esc(s.text)}`).join('<br>')}</div>` : ''); }).join('')}
+      ${part.map(x => `<div class="task"><span class="chk"></span><div class="tx">${esc(x.t.text)} <span class="sub">шаги сегодня</span></div></div><div class="lsubs" style="margin-left:34px">${subsToday(x.t, S.cur).map(s=>'✓ '+esc(s.text)).join('<br>')}</div>`).join('')}
+      ${!done.length && !part.length ? '<div class="empty">Пока ничего не отмечено</div>' : ''}
+      <label class="q">Главные победы дня (1–3)</label><textarea data-field="wins" placeholder="Например: позвонил, хотя откладывал неделю">${esc(R.wins)}</textarea></div>
+      <div class="card"><h2>⏱ Время за день</h2>${timeReport(S.cur)}</div>`;
+  }
+  if (st === 2 || st === 3){
+    const isIn = st === 3, left = allTasks().filter(x => !x.t.done && (isIn ? x.sec === 'inbox' : x.sec !== 'inbox'));
+    if (!left.length) h += `<div class="card"><div class="empty">${isIn ? 'Входящие разобраны ✓' : 'Всё сделано или разобрано 💪'}</div></div>`;
+    else {
+      const x = left[0], t = x.t;
+      h += `<div class="card" data-sec="${x.sec}" data-id="${t.id}"><p class="mut" style="margin:0">${isIn?'Входящее':'Не успел'} · осталось ${left.length}</p>
+        <div class="big">${esc(t.text)}</div><p class="mut" style="margin:0 0 6px">${SECTIONS[x.sec].i} ${SECTIONS[x.sec].t}${t.est?' · оценка '+fmtMin(t.est):''}${spent(S.cur,t.id)?' · потрачено '+fmtDur(spent(S.cur,t.id)):''}</p>
+        ${t.subs.length ? `<div class="lsubs">${t.subs.map(s=>`${s.done?'✓':'○'} ${esc(s.text)}`).join('<br>')}</div>` : ''}
+        <div class="row" style="margin-top:8px">
+          <button class="btn" data-act="route" data-to="tomorrow">${isIn?'📋 В план на завтра':'↪ Перенести на завтра'}</button>
+          <button class="btn" data-act="route" data-to="later">🕊 ${isIn?'Если останется время':'Отложить'}</button>
+          ${isIn?'<button class="btn" data-act="route" data-to="learn">📚 Изучить</button><button class="btn" data-act="route" data-to="ideas">💡 Идеи</button>':''}
+          <button class="btn" data-act="route" data-to="wait">⏳ Ожидает</button>
+          <button class="btn bad" data-act="route" data-to="del">🗑 Удалить</button></div></div>`;
+    }
+  }
+  if (st === 4){
+    h += `<div class="card"><h2>🪞 Разбор</h2><p class="hint">Можно пропустить. Энергию лучше отметить — пригодится для статистики.</p>
+      <label class="q">Почему не успел?</label><textarea data-field="why" placeholder="Например: звонок занял час вместо 15 минут; не знал, с чего начать, и откладывал">${esc(R.why)}</textarea>
+      <label class="q">Что понял?</label><textarea data-field="learned" placeholder="Например: сложное легче идёт утром; в телефоне теряю больше времени, чем думаю">${esc(R.learned)}</textarea>
+      <label class="q">Что сделаю иначе завтра?</label><textarea data-field="diff" placeholder="Например: начну с главной задачи до 11:00, телефон оставлю в другой комнате">${esc(R.diff)}</textarea>
+      <label class="q">Энергия дня</label><div class="energy">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="btn ${R.energy===n?'on':''}" data-act="energy" data-n="${n}">${n}</button>`).join('')}</div></div>`;
+  }
+  if (st === 5){
+    const tm = day(shift(S.cur,1)).main.find(t=>!t.done);
+    h += `<div class="card"><h2>🎯 Главное на завтра</h2><p class="hint">Одна фокус-задача. Утром она уже будет выбрана. Задачи с дедлайном на завтра — в «Обязательно» завтрашнего дня.</p>
+      <form class="add" data-form="tmain"><input name="t" value="${esc(tm?tm.text:'')}" placeholder="Например: сделать видео с сеткой" autocomplete="off"><button class="btn sm">OK</button></form></div>
+      <button class="btn acc" style="width:100%;padding:14px" data-act="closeday">Закрыть день → завтра</button>
+      <p class="mut" style="text-align:center">Всё нерешённое уйдёт в выгрузку завтрашнего дня. План дня сохранится в истории.</p>`;
+  }
+  h += `<div class="wnav">${st>1?'<button class="btn" data-act="rgo" data-n="'+(st-1)+'">‹ Назад</button>':''}${st<5?'<button class="btn acc" data-act="rgo" data-n="'+(st+1)+'">Дальше ›</button>':''}</div>`;
+  return h;
+}
+
+// ---------- первый запуск ----------
+function viewIntro(){
+  return `<div class="intro"><h1>🧭 Как устроен планировщик</h1>
+  <p class="lead">Цель — меньше напряжения в течение дня и легче приступать к задачам, которые откладываешь.</p>
+  <h3>Почему план, а не просто список</h3>
+  <p>В лабораторных опытах Masicampo и Baumeister (2011) мысли о незавершённых целях мешали людям сосредоточиться на другом. Когда участники составляли конкретный план — что, когда и как сделают, — навязчивые мысли уходили. Помогало именно составление плана.</p>
+  <h3>Каждый день</h3>
+  <ol>
+    <li><b>Утро, по шагам (5–10 минут).</b> Какие условия из «Ожидает» наступили → выгрузка из головы → «Сегодня обязательно» → «Главное» → остальное по одной карточке → свободное время и загрузка. Можно пропустить.</li>
+    <li><b>День.</b> Запускай задачи и ритуалы кнопкой ▶ — время считается само, даже при заблокированном телефоне. Всё новое — кнопкой +, во «Входящие».</li>
+    <li><b>Вечер, по шагам (до 5 минут).</b> Сделанное и время → невыполненное по одной → входящие → три вопроса и энергия → главное на завтра.</li>
+  </ol>
+  <h3>Загрузка</h3>
+  <p>Ориентир — планировать не больше 60% свободного времени: остальное уйдёт на перерывы и неожиданное. Это практическое правило, а не закон.</p>
+  <h3>Памятки</h3>
+  <p>Нажми на заголовок любого раздела — раскроется подсказка, что туда класть.</p>
+  <p class="mut">Данные хранятся только на этом устройстве. Раз в неделю — «Скачать копию» в ⚙️. Это вступление можно открыть снова в ⚙️.</p>
+  <button class="btn acc" style="width:100%;padding:14px" data-act="introdone">Понятно, начать</button></div>`;
+}
+
+// ---------- пошаговое утро ----------
+function openMorning(){
+  const D = day(); if (!D.plan.start) D.plan.start = Date.now();
+  UI.view = 'morning'; UI.ms = S.waiting.length ? 1 : 2; UI.m3 = 'pick'; UI.msel = new Set(); UI.wnot = new Set();
+}
+function maybeMorning(){
+  if (!S.onboarded){ UI.view = 'intro'; return; }
+  const D = day();
+  if (S.cur === today() && !D.plan.done && !D.closed) openMorning();
+}
+function wrowHtml(sec, t){
+  return `<div class="wrow" data-sec="${sec}" data-id="${t.id}"><div style="display:flex;gap:6px;align-items:center"><b style="flex:1">${esc(t.text)}</b>
+    ${sec==='must'?'<button class="btn sm ghost" data-act="m3back" title="Вернуть в выгрузку">↩</button>':''}</div>
+    <div class="row" style="margin:6px 0 0"><span class="mut">Время:</span><input type="time" value="${esc(normTime(t.time)||'')}" data-tf="time"><span class="mut" style="flex-basis:100%">Оценка:</span>${estChips(t)}</div></div>`;
+}
+function viewMorning(){
+  const D = day(), st = UI.ms, names = ['Ожидает','Выгрузка','Обязательно','Главное','Остальное','Старт'];
+  let h = `<header><h1>🌅 ${fmt(S.cur)}</h1></header><div class="wtop"><span class="mut">Шаг ${st} из 6 · ${names[st-1]}</span><button class="btn sm ghost" data-act="mskip">Пропустить утро</button></div>
+    <div class="dots">${names.map((n,i)=>`<i class="${i<st?'on':''}"></i>`).join('')}</div>`;
+  const dumpLeft = D.dump.filter(t => !t.done);
+  if (st === 1){
+    const y = shift(S.cur,-1), Y = S.days[y];
+    if (Y && !Y.closed && allTasks(y).some(x => !x.t.done)) h += `<div class="banner"><span>🌙 Вчерашний день не закрыт — невыполненное ещё там.</span><button class="btn sm" data-act="yreview">Итоги вчера</button></div>`;
+    h += `<div class="card"><h2>⏳ Какие условия наступили?</h2><p class="hint">Наступило → задачи уйдут в выгрузку на сегодня.</p>
+      ${S.waiting.map(g=>`<div class="wgroup ${UI.wnot.has(g.id)?'dim':''}" data-gid="${g.id}"><div class="wcond"><span>Когда: ${esc(g.cond)}</span>
+        <button class="btn sm acc" data-act="wrelease">✓ Наступило</button><button class="btn sm" data-act="wnot">Ещё нет</button></div>
+        ${g.tasks.map(t=>`<div class="mut">→ ${esc(t.text)}${t.subs.length?' · шагов '+t.subs.length:''}</div>`).join('')}</div>`).join('') || '<div class="empty">Условий нет</div>'}</div>`;
+  }
+  if (st === 2){
+    h += `<div class="card"><p class="lead" style="margin-top:0">Сейчас выгрузите из головы всё: дела, мысли, хотелки. Не торопитесь и не сортируйте. Потом мы превратим это в план, чтобы не держать всё в памяти. Большие дела разобьём на шаги, чтобы к ним было проще приступить.</p>
+      <textarea id="mdump" placeholder="По одному делу на строку"></textarea>
+      <button class="btn acc" style="width:100%;margin-top:6px" data-act="mdumpadd">Добавить</button>
+      <div class="hsec">В выгрузке: ${dumpLeft.length}</div>
+      ${dumpLeft.map(t=>`<div class="task" data-sec="dump" data-id="${t.id}"><div class="tx">${esc(t.text)}${t.subs.length?`<span class="sub">шагов ${t.subs.length}</span>`:''}</div><button class="btn sm ghost bad" data-act="mdel">✕</button></div>`).join('') || '<div class="empty">Пока пусто</div>'}</div>`;
+  }
+  if (st === 3){
+    const must = D.must.filter(t => !t.done), noTime = must.filter(t => !t.time).length;
+    if (UI.m3 === 'pick'){
+      h += `<div class="card"><h2>⏰ Сегодня обязательно</h2><p class="hint">«Если не сделаю сегодня — будет проблема?» Отметь такие задачи и нажми ОК. Лимит 3–5 (дела ко времени не считаются).</p>
+        ${dumpLeft.map(t=>`<div class="task pick ${UI.msel.has(t.id)?'sel':''}" data-act="msel" data-id="${t.id}"><span class="chk">${UI.msel.has(t.id)?'✓':''}</span><div class="tx">${esc(t.text)}</div></div>`).join('') || '<div class="empty">В выгрузке пусто</div>'}
+        ${must.length?`<div class="hsec">Уже в обязательных: ${must.map(t=>esc(t.text)).join(' · ')}</div>`:''}
+        <button class="btn acc" style="width:100%;margin-top:8px" data-act="m3ok">ОК${UI.msel.size?' ('+UI.msel.size+')':''}</button></div>`;
+    } else {
+      h += `<div class="card"><h2>⏰ Время и оценка</h2><p class="hint">Есть точное время — укажи, задача попадёт в «⚡ По времени». Оценка — сколько займёт. Без времени: ${noTime} из 3–5.</p>
+        ${must.map(t => wrowHtml('must', t)).join('') || '<div class="empty">Обязательных нет</div>'}</div>`;
+    }
+  }
+  if (st === 4){
+    const m = D.main.find(t => !t.done);
+    h += `<div class="card"><h2>🎯 Главное</h2><p class="hint">Одна задача. Проверь:<br>• Если сделаю только это — день прошёл не зря?<br>• Двигает к цели?<br>• Давно откладываю («лягушка»)? Тогда — её.</p>`;
+    if (!m){
+      h += `${dumpLeft.length?'<div class="hsec">Выбери из выгрузки</div>':''}${dumpLeft.map(t=>`<div class="task pick" data-act="mmain" data-id="${t.id}"><div class="tx">${esc(t.text)}</div></div>`).join('')}
+        <form class="add" data-form="mmain"><input name="t" placeholder="или впиши новую" autocomplete="off"><button class="btn sm">OK</button></form>`;
+    } else {
+      const first = m.subs.find(s => s.first);
+      h += `<div data-sec="main" data-id="${m.id}"><div style="display:flex;gap:6px;align-items:center"><div class="big" style="flex:1">${esc(m.text)}</div><button class="btn sm" data-act="mmainx">Другая</button></div>
+        <div class="hsec">Подзадачи</div>
+        ${m.subs.map(s=>`<div class="task ${s.done?'done':''}"><span class="chk">${s.done?'✓':''}</span><div class="tx">${s.first?'👣 ':''}${esc(s.text)}</div><button class="btn sm ghost" data-act="subdel" data-sid="${s.id}">✕</button></div>`).join('') || '<div class="empty">Пока нет</div>'}
+        <form class="add" data-form="sub" data-sec="main" data-id="${m.id}"><input name="t" placeholder="+ подзадача" autocomplete="off"><button class="btn sm">OK</button></form>
+        <label class="q">👣 Первый шаг на 2–5 минут</label>
+        <form class="add" data-form="mfirst"><input name="t" value="${esc(first?first.text:'')}" placeholder="Например: открыть файл и написать заголовок" autocomplete="off"><button class="btn sm">OK</button></form>
+        <div class="row" style="margin-top:10px"><span class="mut">Начать в:</span><input type="time" value="${esc(normTime(m.time)||'')}" data-tf="time"></div>
+        <div class="row"><span class="mut" style="flex-basis:100%">Оценка:</span>${estChips(m)}</div></div>`;
+    }
+    h += '</div>';
+  }
+  if (st === 5){
+    if (!dumpLeft.length) h += `<div class="card"><div class="empty">Выгрузка разобрана ✓</div></div>`;
+    else {
+      const t = dumpLeft[0];
+      h += `<div class="card" data-sec="dump" data-id="${t.id}"><p class="mut" style="margin:0">Осталось ${dumpLeft.length}</p><div class="big">${esc(t.text)}</div>
+        ${t.subs.length?`<div class="lsubs">${t.subs.map(s=>`${s.done?'✓':'○'} ${esc(s.text)}`).join('<br>')}</div>`:''}
+        <div class="row" style="margin-top:8px"><button class="btn" data-act="mroute" data-to="extra">🕊 Если останется время</button>
+        <button class="btn" data-act="mroute" data-to="learn">📚 Изучить</button><button class="btn" data-act="mroute" data-to="ideas">💡 Идеи</button>
+        <button class="btn" data-act="mroute" data-to="wait">⏳ Ожидает</button><button class="btn bad" data-act="mroute" data-to="del">🗑 Удалить</button></div></div>`;
+    }
+  }
+  if (st === 6){
+    h += loadHtml(D) + `<button class="btn acc" style="width:100%;padding:14px;margin-bottom:12px" data-act="mstart">Начать день</button>`;
+  }
+  h += `<div class="wnav">${st>1?'<button class="btn" data-act="mback">‹ Назад</button>':''}${st<6?'<button class="btn acc" data-act="mnext">Дальше ›</button>':''}</div>`;
+  return h;
+}
+
+// ---------- месяц ----------
+function mainOf(d){
+  const D = S.days[d]; if (!D) return null;
+  const src = D.snapshot ? D.snapshot.sections.main : D.main;
+  return src[0] || D.fates.find(f => f.sec === 'main')?.t || null;
+}
+function viewMonth(){
+  const ym = UI.month || today().slice(0,7), [y,m] = ym.split('-').map(Number), td = today();
+  const lead = (new Date(y, m-1, 1).getDay()+6)%7, n = new Date(y, m, 0).getDate();
+  let cells = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map(w=>`<div class="wd">${w}</div>`).join('') + '<div class="c no"></div>'.repeat(lead);
+  for (let i = 1; i <= n; i++){
+    const d = ym+'-'+pad(i), mt = mainOf(d), txt = mt ? mt.text : '';
+    cells += `<div class="c ${d===td?'td':''} ${UI.mpick===d?'pk':''} ${mt&&mt.done?'ok':''}" data-act="mday" data-d="${d}"><b>${i}</b>${esc(txt.length>22?txt.slice(0,22)+'…':txt)}</div>`;
+  }
+  let h = `<header><button class="btn" data-act="mmon" data-n="-1">‹</button><h1>${MONTHS[m-1]} ${y}</h1><button class="btn" data-act="mmon" data-n="1">›</button></header>
+    <div class="card"><div class="cal">${cells}</div><p class="mut" style="margin-bottom:0">В клетке — начало главной задачи дня. ✓ — выполнена.</p></div>`;
+  if (UI.mpick){
+    const d = UI.mpick, mt = mainOf(d), D = S.days[d];
+    h += `<div class="card"><h2>${fmt(d)}</h2><p style="margin:6px 0">🎯 ${mt ? esc(mt.text) + (mt.done?' ✓':'') : '<span class="mut">Главное не выбрано</span>'}</p>
+      ${D&&D.closed?`<p class="mut">День закрыт${D.review.energy?' · энергия '+D.review.energy+'/10':''}</p>`:''}
+      <button class="btn acc" data-act="openday" data-d="${d}">Открыть день</button></div>`;
+  }
+  return h;
+}
+
+// ---------- списки ----------
+function itemSubs(x){ return x.subs.length ? `<span class="sub">🧩 ${x.subs.filter(s=>s.done).length}/${x.subs.length}</span>` : ''; }
+function itemSubsList(x){ return x.subs.length ? `<div class="lsubs">${x.subs.map(s=>`${s.done?'✓':'○'} ${esc(s.text)}`).join('<br>')}</div>` : ''; }
+function viewLists(){
+  const tabs = [['learn','📚 Изучить'],['ideas','💡 Идеи'],['waiting','⏳ Ожидает']];
+  let h = `<header><h1>Списки</h1></header><div class="tabs">${tabs.map(([k,t])=>`<button class="btn ${UI.listTab===k?'on':''}" data-act="ltab" data-k="${k}">${t}</button>`).join('')}</div>`;
+  const k = UI.listTab, T = tabs.find(x => x[0] === k);
+  if (k !== 'waiting'){
+    const list = S[k];
+    h += `<div class="card">${memoHead(k, T[1].split(' ')[0], T[1].split(' ').slice(1).join(' '), list.length||'', k==='learn'?'Не действие, а «хочу понять или освоить».':'Мысли «а что если…». Раз в неделю пересматривай, лучшее — в задачи.')}
+      ${list.map(x=>`<div class="task" data-lid="${x.id}"><div class="tx">${esc(x.text)}${itemSubs(x)}</div>
+        <button class="btn sm" data-act="l2task" title="В задачи на сегодня">→ в задачи</button><button class="btn sm ghost bad" data-act="ldel">✕</button></div>${itemSubsList(x)}`).join('') || '<div class="empty">Пусто</div>'}
+      <form class="add" data-form="list"><input name="t" placeholder="+ добавить" autocomplete="off"><button class="btn sm">OK</button></form></div>`;
+  } else {
+    h += `<div class="card">${memoHead('waiting','⏳','Ожидает', S.waiting.length||'', 'Когда условие наступило — жми ✓, задачи уйдут в выгрузку сегодня.')}
+      ${S.waiting.map(g=>`<div class="wgroup" data-gid="${g.id}"><div class="wcond"><span>Когда: ${esc(g.cond)}</span>
+        <button class="btn sm acc" data-act="wrelease">✓ Наступило</button><button class="btn sm ghost bad" data-act="wdel">✕</button></div>
+        ${g.tasks.map(t=>`<div class="task" data-tid="${t.id}"><div class="tx">→ ${esc(t.text)}${itemSubs(t)}</div><button class="btn sm ghost bad" data-act="wtdel">✕</button></div>${itemSubsList(t)}`).join('')}
+        <form class="add" data-form="wtask" data-gid="${g.id}"><input name="t" placeholder="+ задача после этого условия" autocomplete="off"><button class="btn sm">OK</button></form></div>`).join('') || '<div class="empty">Нет условий</div>'}</div>
+      <div class="card"><h2>Новое условие</h2><form class="add" data-form="wcond"><input name="t" placeholder="Когда… (дадут горячую воду)" autocomplete="off"><button class="btn sm">OK</button></form></div>`;
+  }
+  return h;
+}
+
+function viewSettings(){
+  return `<header><h1>Настройки</h1></header>
+  <div class="card"><h2>🔁 Ритуалы</h2><p class="hint">Название и длительность в минутах.</p>
+    ${S.rituals.map(x=>`<div class="task" data-rid="${x.id}"><input value="${esc(x.name)}" data-rf="name"><input type="number" min="0" style="width:80px" value="${x.min}" data-rf="min"><button class="btn sm ghost bad" data-act="ritdel">✕</button></div>`).join('')}
+    <form class="add" data-form="rit"><input name="t" placeholder="+ новый ритуал" autocomplete="off"><input name="m" type="number" min="0" placeholder="мин" style="width:80px"><button class="btn sm">OK</button></form></div>
+  <div class="card"><h2>🧭 Подсказки</h2><div class="row"><button class="btn" data-act="intro">Показать вступление</button><button class="btn" data-act="morning">🌅 Пошаговое утро</button></div></div>
+  <div class="card"><h2>💾 Резервная копия</h2>
+    <p class="hint">Все данные хранятся только на этом устройстве. Раз в неделю и перед обновлением сохраняй копию в «Файлы» или облако. Копии первой версии тоже загружаются.</p>
+    <div class="row"><button class="btn" data-act="export">Скачать копию</button>
+    <label class="btn">Загрузить копию<input type="file" accept="application/json,.json" data-act="import" hidden></label></div></div>
+  <div class="card"><h2>⚠️ Сброс</h2><button class="btn bad" data-act="reset">Удалить все данные</button></div>
+  <p class="mut" style="text-align:center">Версия ${VERSION} · офлайн · ИИ — на следующих этапах</p>`;
+}
+
+function overlays(){
+  let h = '';
+  if (UI.menu){
+    const {sec, id} = UI.menu, {t} = find(sec, id);
+    if (t){
+      const moves = DAY_ORDER.filter(k=>k!==sec).map(k=>`<button class="btn" data-act="move" data-to="${k}">${SECTIONS[k].i} ${SECTIONS[k].t}</button>`).join('');
+      h += `<div class="ov" data-act="close"><div class="sheet" data-stop><h3>${esc(t.text)}</h3>
+        <p class="mut">Оценка времени:</p><div class="row">${estChips(t)}</div>
+        <p class="mut">Переместить в:</p><div class="row">${moves}</div>
+        <div class="row"><button class="btn" data-act="tolist" data-k="learn">📚 Изучить</button><button class="btn" data-act="tolist" data-k="ideas">💡 Идеи</button><button class="btn" data-act="towait">⏳ Ожидает…</button></div>
+        <div class="row"><button class="btn" data-act="settime">🕐 Время${t.time?' ('+esc(t.time)+')':''}</button>${t.time?calBtn(t).replace('btn sm','btn'):''}<button class="btn" data-act="subsyes">🧩 Подзадачи</button><button class="btn" data-act="rename">✏️ Изменить</button><button class="btn bad" data-act="del">🗑 Удалить</button></div>
+        <button class="btn ghost" style="width:100%" data-act="close">Закрыть</button></div></div>`;
+    }
+  }
+  if (UI.quick){
+    h += `<div class="ov" data-act="close"><div class="sheet" data-stop><h3>📥 Во входящие</h3>
+      <form class="add" data-form="quick"><input name="t" placeholder="Что появилось? (можно голосом 🎤 на клавиатуре)" autocomplete="off"><button class="btn acc">OK</button></form>
+      <p class="mut">Нужно сделать именно сегодня? Потом нажми 🔥 у задачи во входящих.</p></div></div>`;
+  }
+  if (UI.ritCal) h += ritCalHtml();
+  return h;
+}
+
+function render(){
+  const views = {today:viewToday, inbox:viewInbox, review:viewReview, lists:viewLists, settings:viewSettings, morning:viewMorning, intro:viewIntro, month:viewMonth};
+  const bare = UI.view === 'intro';
+  const inb = undone(day(today()).inbox);
+  const nav = [['today','📅','День'],['inbox','📥','Входящие'],['review','🌙','Итоги'],['month','🗓','Месяц'],['lists','🗂','Списки'],['settings','⚙️','Ещё']];
+  document.getElementById('app').innerHTML = (bare ? '' : nowbar()) + views[UI.view]() + (bare ? '' :
+    `<nav>${nav.map(([k,i,t])=>`<button class="${UI.view===k?'on':''}" data-act="view" data-k="${k}"><b>${i}</b>${t}${k==='inbox'&&inb?`<span class="badge">${inb}</span>`:''}</button>`).join('')}</nav>` +
+    (UI.view === 'morning' ? '' : `<button class="fab" data-act="quick" aria-label="Быстро добавить">+</button>`)) + overlays();
+  if (UI.quick) setTimeout(()=>document.querySelector('[data-form="quick"] input')?.focus(), 50);
+}
+const go = () => { save(); render(); };
+
+// ---------- логика ----------
+function addTask(sec, text, extra){
+  if (!text.trim()) return;
+  const D = day();
+  if (sec==='main' && undone(D.main) && !confirm('«Главное» — одна задача. Всё равно добавить ещё одну?')) return;
+  const t = task(text, extra); D[sec].push(t);
+  if (sec==='main') UI.askSubs = t.id;
+  if (sec==='must' && undone(D.must.filter(x=>!x.time)) > 5) toast('В «Обязательно» уже больше 5 задач. Что сдвинуть в «Если останется время»?');
+  return t;
+}
+function moveTask(sec, id, to, toDay = S.cur){
+  const {list, i, t} = find(sec, id); if (!t) return false;
+  if (to==='main' && undone(day(toDay).main) && !confirm('«Главное» — одна задача. Всё равно переместить?')) return false;
+  list.splice(i,1); day(toDay)[to].push(t);
+  if (to==='main' && !t.subs.length) UI.askSubs = t.id;
+  if (to==='must' && undone(day(toDay).must.filter(x=>!x.time)) > 5) toast('День плотный: больше 5 обязательных. Что сдвинуть в «Если останется время»?');
+  return true;
+}
+// Подзадачи и оценка сохраняются при переносе в «Ожидает», «Изучить», «Идеи» и обратно.
+function toWaiting(cond, t){
+  let g = S.waiting.find(x => norm(x.cond) === norm(cond));
+  if (!g){ g = {id:uid(), cond:cond.trim(), tasks:[]}; S.waiting.push(g); }
+  g.tasks.push(listItem(t));
+}
+function releaseGroup(gid){
+  const i = S.waiting.findIndex(g=>g.id===gid); if (i<0) return;
+  const g = S.waiting[i];
+  g.tasks.forEach(t => day(today()).dump.push(task(t.text, {subs:t.subs||[], est:t.est||0})));
+  S.waiting.splice(i,1);
+  toast(`Открыто задач: ${g.tasks.length} → в выгрузку на сегодня`);
+}
+function checkChain(text){
+  const g = S.waiting.find(x => norm(x.cond) === norm(text));
+  if (g && confirm(`Условие «${g.cond}» выполнено. Открыть задачи из «Ожидает» (${g.tasks.length})?`)) releaseGroup(g.id);
+}
+function askCond(){ const c = prompt('Когда можно будет сделать? Условие:', S.waiting[0]?.cond || ''); return c && c.trim() ? c : null; }
+// Перенос задачи из дня: в списки, на завтра, удаление. record — записать решение в историю дня.
+function route(sec, id, to, record){
+  const d = S.cur, {list, i, t} = find(sec, id, d); if (!t) return false;
+  if (to === 'wait'){ const c = askCond(); if (!c) return false; toWaiting(c, t); }
+  else if (to === 'learn' || to === 'ideas') S[to].push(listItem(t));
+  else if (to === 'del'){ if (!confirm('Удалить задачу?')) return false; }
+  else if (to === 'tomorrow'){ t.time = ''; day(shift(d,1)).dump.push(t); }
+  else if (to === 'later'){ t.time = ''; day(shift(d,1)).extra.push(t); }
+  else if (to === 'extra') day(d).extra.push(t);
+  if (S.timer?.tid === t.id) stopTimer();
+  list.splice(i,1);
+  if (record) day(d).fates.push({sec, to, t: clone(t)});
+  return true;
+}
+function closeDay(){
+  const d = S.cur, tomorrow = shift(d,1), D = day();
+  if (S.timer) stopTimer();
+  D.closedAt = Date.now();
+  D.snapshot = {at: D.closedAt, sections: clone(DAY_ORDER.reduce((o,k)=>(o[k]=D[k],o),{}))};
+  for (const sec of DAY_ORDER){
+    D[sec].filter(t=>!t.done).forEach(t => { D.fates.push({sec, to:'tomorrow', t: clone(t)}); t.time = ''; day(tomorrow).dump.push(t); });
+    D[sec] = D[sec].filter(t=>t.done);
+  }
+  D.closed = true; S.cur = tomorrow; UI.view = 'today'; UI.rs = 1;
+  toast('День закрыт. Доброе утро начнётся с выгрузки 🙂');
+  if (S.cur === today()) maybeMorning();
+}
+function ctxTask(el){
+  const c = el.closest('[data-id]');
+  if (c) return find(c.dataset.sec, c.dataset.id).t;
+  if (UI.menu) return find(UI.menu.sec, UI.menu.id).t;
+  return null;
+}
+
+// ---------- события ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  if (act==='close' && el.classList.contains('ov') && e.target !== el) return; // клик внутри листа
+  const ctx = el.closest('[data-id]'), sec = ctx?.dataset.sec, id = ctx?.dataset.id;
+  const m = UI.menu;
+  switch(act){
+    case 'view': UI.view = el.dataset.k; UI.open = null; if (UI.view==='month') UI.month = UI.month || S.cur.slice(0,7); break;
+    case 'prev': S.cur = shift(S.cur,-1); UI.rs = 1; break;
+    case 'next': S.cur = shift(S.cur,1); UI.rs = 1; break;
+    case 'gotoday': S.cur = today(); break;
+    case 'goinbox': UI.view='inbox'; break;
+    case 'quick': UI.quick = true; break;
+    case 'close': UI.menu = null; UI.quick = false; UI.ritCal = null; break;
+    case 'memo': UI.memo[el.dataset.k] = !UI.memo[el.dataset.k]; break;
+    case 'toggle': { const {t} = find(sec,id); t.done = !t.done; if (t.done){ if (S.timer?.tid === t.id) stopTimer(); checkChain(t.text); } break; }
+    case 'expand': UI.open = UI.open===id ? null : id; break;
+    case 'menu': UI.menu = {sec,id}; break;
+    case 'play': { const {t} = find(sec,id); startTimer(t.id, t.text); break; }
+    case 'rplay': { const R = S.rituals.find(x=>x.id===el.closest('[data-rid]').dataset.rid); startTimer('r:'+R.id, R.name); break; }
+    case 'stop': stopTimer(); break;
+    case 'est': { const t = ctxTask(el); if (!t) return; const n = +el.dataset.n; t.est = t.est === n ? 0 : n; break; }
+    case 'qflag': { const t = ctxTask(el); if (!t) return; t.quick = !t.quick; if (t.quick && !t.est) t.est = 5; break; }
+    case 'hours': { const D = day(); D.plan.hours = +el.dataset.n; S.lastHours = +el.dataset.n; break; }
+    case 'urgent': {
+      const tm = prompt('В «Сегодня обязательно». Время? (например 18:00, можно пусто)','');
+      if (tm === null) return;
+      const nt = tm.trim() ? normTime(tm) : '';
+      if (nt === null){ toast('Не понял время. Пример: 18:00'); return; }
+      if (moveTask(sec,id,'must')) find('must',id).t.time = nt;
+      break; }
+    case 'move': if (moveTask(m.sec,m.id,el.dataset.to)) UI.menu=null; break;
+    case 'tolist': { const {list,i,t} = find(m.sec,m.id); if (S.timer?.tid===t.id) stopTimer(); S[el.dataset.k].push(listItem(t)); list.splice(i,1); UI.menu=null; toast('Перенесено вместе с подзадачами'); break; }
+    case 'towait': {
+      const {list,i,t} = find(m.sec,m.id); const c = askCond(); if (!c) return;
+      if (S.timer?.tid===t.id) stopTimer();
+      toWaiting(c, t); list.splice(i,1); UI.menu=null; toast('В «Ожидает»'); break; }
+    case 'settime': { const {t} = find(m.sec,m.id); const v = prompt('Время (например 18:00). Пусто — убрать', t.time||''); if (v===null) return;
+      if (!v.trim()) t.time = ''; else { const nt = normTime(v); if (nt===null){ toast('Не понял время. Пример: 18:00'); return; } t.time = nt; } break; }
+    case 'rename': { const {t} = find(m.sec,m.id); const v = prompt('Текст задачи', t.text); if (v && v.trim()) t.text = v.trim(); break; }
+    case 'del': {
+      const s = sec || m?.sec, i2 = id || m?.id; const {list,i,t} = find(s,i2);
+      if (i>=0 && confirm('Удалить задачу?')) { if (S.timer?.tid===t.id) stopTimer(); list.splice(i,1); UI.menu=null; } else return;
+      break; }
+    case 'subsyes': UI.open = id || m.id; UI.askSubs = null; UI.menu = null;
+      setTimeout(()=>document.querySelector(`[data-form="sub"][data-id="${UI.open}"] input`)?.focus(),50); break;
+    case 'subsno': UI.askSubs = null; break;
+    case 'subtoggle': { const {t} = find(sec,id); const s = t.subs.find(x=>x.id===el.dataset.sid); s.done=!s.done; s.doneDay = s.done ? S.cur : '';
+      if (t.subs.length && t.subs.every(x=>x.done) && !t.done && confirm('Все подзадачи готовы. Отметить задачу выполненной?')) { t.done = true; if (S.timer?.tid===t.id) stopTimer(); checkChain(t.text); }
+      break; }
+    case 'subdel': { const {t} = find(sec,id); t.subs = t.subs.filter(x=>x.id!==el.dataset.sid); break; }
+    case 'rit': { const rid = el.closest('[data-rid]').dataset.rid, r = day().rit; r[rid] = !r[rid]; if (r[rid] && S.timer?.tid === 'r:'+rid) stopTimer(); break; }
+    case 'ritcal': UI.ritCal = {rid: el.closest('[data-rid]').dataset.rid, ym: S.cur.slice(0,7)}; break;
+    case 'rcm': UI.ritCal.ym = shiftMonth(UI.ritCal.ym, +el.dataset.n); break;
+    case 'ritmark': { const d = el.dataset.d, r = day(d).rit, rid = UI.ritCal.rid; r[rid] = !r[rid]; break; }
+    // итоги
+    case 'rgo': UI.rs = +el.dataset.n; window.scrollTo(0,0); break;
+    case 'route': if (!route(sec, id, el.dataset.to, true)) return; break;
+    case 'tadj': {
+      const d = el.dataset.d, tid = el.dataset.tid, D = day(d);
+      const curMin = Math.round((tid==='rest' ? restMs(d) : spent(d, tid))/60000);
+      const v = prompt('Сколько минут на самом деле?', curMin); if (v===null) return;
+      const n = parseInt(v,10); if (isNaN(n) || n<0){ toast('Нужно число минут'); return; }
+      const raw = Math.round((tid==='rest' ? restRaw(d) : rawSpent(d, tid))/60000);
+      D.adj[tid] = n - raw; break; }
+    case 'energy': day().review.energy = +el.dataset.n; break;
+    case 'closeday': if (!confirm('Закрыть день? Нерешённые задачи уйдут в выгрузку завтра.')) return; closeDay(); break;
+    case 'yreview': S.cur = shift(today(),-1); UI.view = 'review'; UI.rs = 1; break;
+    // первый запуск и утро
+    case 'introdone': S.onboarded = true; UI.view = 'today'; maybeMorning(); break;
+    case 'intro': UI.view = 'intro'; break;
+    case 'morning': S.cur = today(); openMorning(); break;
+    case 'mskip': { const D = day(); D.plan.done = true; D.plan.skipped = true; if (!D.plan.start) D.plan.start = Date.now(); UI.view = 'today'; break; }
+    case 'mback': if (UI.ms===3 && UI.m3==='detail') UI.m3 = 'pick'; else { UI.ms = Math.max(1, UI.ms-1); if (UI.ms===3) UI.m3 = 'detail'; } window.scrollTo(0,0); break;
+    case 'mnext': {
+      if (UI.ms===2){ const ta = document.getElementById('mdump'); if (ta && ta.value.trim()) ta.value.split('\n').map(s=>s.trim()).filter(Boolean).forEach(s=>day().dump.push(task(s))); }
+      if (UI.ms===3 && UI.m3==='pick'){
+        if (UI.msel.size){ mustFromSel(); break; }
+        if (day().must.some(t=>!t.done)){ UI.m3 = 'detail'; break; }
+      }
+      if (UI.ms < 6){ UI.ms++; if (UI.ms===3) UI.m3 = 'pick'; }
+      window.scrollTo(0,0); break; }
+    case 'wnot': { const gid = el.closest('[data-gid]').dataset.gid; UI.wnot.has(gid) ? UI.wnot.delete(gid) : UI.wnot.add(gid); break; }
+    case 'mdumpadd': { const ta = document.getElementById('mdump'); const L = ta.value.split('\n').map(s=>s.trim()).filter(Boolean); L.forEach(s=>day().dump.push(task(s)));
+      go(); setTimeout(()=>document.getElementById('mdump')?.focus(),30); return; }
+    case 'mdel': { const {list,i} = find(sec,id); list.splice(i,1); break; }
+    case 'msel': UI.msel.has(id) ? UI.msel.delete(id) : UI.msel.add(id); break;
+    case 'm3ok': if (UI.msel.size) mustFromSel(); else UI.m3 = 'detail'; break;
+    case 'm3back': moveTask('must', id, 'dump'); break;
+    case 'mmain': moveTask('dump', id, 'main'); UI.askSubs = null; break;
+    case 'mmainx': moveTask('main', id, 'dump'); break;
+    case 'mroute': if (!route(sec, id, el.dataset.to, false)) return; break;
+    case 'mstart': { const D = day(); D.plan.done = true; if (!D.plan.hours) D.plan.hours = S.lastHours || 6; UI.view = 'today'; window.scrollTo(0,0); toast('Хорошего дня! Запускай задачи кнопкой ▶'); break; }
+    // месяц
+    case 'mmon': UI.month = shiftMonth(UI.month || today().slice(0,7), +el.dataset.n); UI.mpick = null; break;
+    case 'mday': UI.mpick = UI.mpick === el.dataset.d ? null : el.dataset.d; break;
+    case 'openday': S.cur = el.dataset.d; UI.view = 'today'; UI.mpick = null; window.scrollTo(0,0); break;
+    // списки
+    case 'ltab': UI.listTab = el.dataset.k; break;
+    case 'l2task': { const lid = el.closest('[data-lid]').dataset.lid, L = S[UI.listTab], i = L.findIndex(x=>x.id===lid);
+      day(today()).dump.push(task(L[i].text, {subs:L[i].subs||[], est:L[i].est||0})); L.splice(i,1); toast('В выгрузку на сегодня'); break; }
+    case 'ldel': { const lid = el.closest('[data-lid]').dataset.lid; if (!confirm('Удалить?')) return; S[UI.listTab] = S[UI.listTab].filter(x=>x.id!==lid); break; }
+    case 'wrelease': releaseGroup(el.closest('[data-gid]').dataset.gid); break;
+    case 'wdel': { const gid = el.closest('[data-gid]').dataset.gid; if (!confirm('Удалить условие со всеми задачами?')) return; S.waiting = S.waiting.filter(g=>g.id!==gid); break; }
+    case 'wtdel': { const g = S.waiting.find(x=>x.id===el.closest('[data-gid]').dataset.gid); g.tasks = g.tasks.filter(t=>t.id!==el.closest('[data-tid]').dataset.tid); break; }
+    case 'ritdel': { const rid = el.closest('[data-rid]').dataset.rid; if (!confirm('Удалить ритуал?')) return; S.rituals = S.rituals.filter(x=>x.id!==rid); break; }
+    case 'export': {
+      const blob = new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `planner-backup-${today()}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); return; }
+    case 'import': return;
+    case 'reset': if (confirm('Точно удалить ВСЕ данные? Это нельзя отменить.') && confirm('Ещё раз: удалить всё?')) { S = fresh(); UI.view = 'intro'; } else return; break;
+    default: return;
+  }
+  go();
+});
+function mustFromSel(){
+  const D = day();
+  D.dump.filter(t => UI.msel.has(t.id)).forEach(t => moveTask('dump', t.id, 'must'));
+  UI.msel = new Set(); UI.m3 = 'detail';
+}
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, v = (f.t?.value || '').trim(); if (!v && !['tmain','mfirst'].includes(f.dataset.form)) return;
+  switch(f.dataset.form){
+    case 'add': addTask(f.dataset.sec, v); break;
+    case 'timed': {
+      const tm = f.tm.value ? normTime(f.tm.value) : null;
+      if (!tm){ toast('Укажи время'); f.tm.focus(); return; }
+      day().must.push(task(v, {time: tm})); break; }
+    case 'quick': day(today()).inbox.push(task(v)); UI.quick = false; toast('Во входящих 📥'); break;
+    case 'sub': { const {t} = find(f.dataset.sec, f.dataset.id); t.subs.push({id:uid(), text:v, done:false}); UI.open = t.id;
+      go(); setTimeout(()=>document.querySelector(`[data-form="sub"][data-id="${t.id}"] input`)?.focus(),30); return; }
+    case 'mmain': day().main.push(task(v)); UI.askSubs = null; break;
+    case 'mfirst': {
+      const mt = day().main.find(t=>!t.done); if (!mt) return;
+      const fs = mt.subs.find(s=>s.first);
+      if (!v){ if (fs) mt.subs = mt.subs.filter(s=>s!==fs); }
+      else if (fs) fs.text = v; else mt.subs.unshift({id:uid(), text:v, done:false, first:true});
+      toast(v ? 'Первый шаг записан 👣' : 'Убрано'); break; }
+    case 'tmain': {
+      const T = day(shift(S.cur,1)), cur = T.main.find(t=>!t.done);
+      if (cur) { if (v) cur.text = v; else T.main = T.main.filter(t=>t!==cur); }
+      else if (v) T.main.push(task(v));
+      toast(v ? 'Главное на завтра записано 🎯' : 'Убрано'); break; }
+    case 'list': S[UI.listTab].push({id:uid(), text:v, subs:[], est:0}); break;
+    case 'wcond': S.waiting.push({id:uid(), cond:v, tasks:[]}); break;
+    case 'wtask': S.waiting.find(g=>g.id===f.dataset.gid).tasks.push({id:uid(), text:v, subs:[], est:0}); break;
+    case 'rit': S.rituals.push({id:uid(), name:v, min:+(f.m.value)||0}); break;
+  }
+  go();
+  if (['add','list','wtask','wcond','timed'].includes(f.dataset.form)) {
+    const sel = f.dataset.sec ? `[data-form="add"][data-sec="${f.dataset.sec}"] input` : f.dataset.gid ? `[data-form="wtask"][data-gid="${f.dataset.gid}"] input` : `[data-form="${f.dataset.form}"] input`;
+    setTimeout(()=>document.querySelector(sel)?.focus(),30);
+  }
+});
+
+// поля итогов, времени и настроек — сохраняем без перерисовки, чтобы не сбивать ввод
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.field) { day().review[el.dataset.field] = el.value; save(); }
+  if (el.dataset.rf) { const r = S.rituals.find(x=>x.id===el.closest('[data-rid]').dataset.rid); r[el.dataset.rf] = el.dataset.rf==='min' ? (+el.value||0) : el.value; save(); }
+  if (el.dataset.tf) { const c = el.closest('[data-id]'), {t} = find(c.dataset.sec, c.dataset.id); if (t){ t.time = el.value ? normTime(el.value) || '' : ''; save(); } }
+});
+
+document.addEventListener('change', e => {
+  if (e.target.dataset.act !== 'import') return;
+  const file = e.target.files[0]; if (!file) return;
+  file.text().then(txt => {
+    const data = JSON.parse(txt);
+    if (!data.days || !data.rituals) throw new Error('bad');
+    if (!confirm('Заменить текущие данные копией из файла?')) return;
+    S = migrate(data); S.onboarded = true; UI.view = 'today'; go(); toast('Копия загружена');
+  }).catch(() => toast('Не получилось прочитать файл копии'));
+});
+
+window.addEventListener('online', render);
+window.addEventListener('offline', render);
+
+// часы в полосе «Сейчас» — раз в секунду, без перерисовки
+setInterval(() => document.querySelectorAll('.clk').forEach(el => el.textContent = clock(Date.now() - (+el.dataset.since))), 1000);
+// подсветка дел ко времени — раз в 30 секунд, если ничего не вводится
+setInterval(() => {
+  const a = document.activeElement;
+  if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  if (UI.view === 'today' && !UI.menu && !UI.quick && !UI.ritCal) render();
+}, 30000);
+
+// автопереход на новый день, если приложение открыли утром
+function newDayCheck(){
+  if (S.lastSeen !== today()) { S.lastSeen = today(); S.cur = today(); maybeMorning(); return true; }
+  return false;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && newDayCheck()) go(); });
+if (!newDayCheck()) maybeMorning();
+save();
+
+// офлайн-режим
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+// попросить браузер не удалять данные
+navigator.storage?.persist?.();
+
+render();
+</script>
+</body>
+</html>
